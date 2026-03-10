@@ -5,11 +5,33 @@ A powerful Next.js application for creating stunning SVG gradient backgrounds wi
 ## Features
 
 - **Real-time Preview**: See your gradient backgrounds update instantly as you modify colors
+- **Interactive Color Wheel**: Choose colors using an intuitive color wheel interface
+- **Dual Color Selection**: Select two colors simultaneously for gradient creation
+- **Free Choice Mode**: Full freedom to select any two colors from the wheel
+- **Recommended Mode**: Get intelligent color recommendations based on color theory
+- **Color Theory Algorithms**: Built-in complementary, analogous, triadic, split complementary, and monochromatic color schemes
 - **Custom Color Palettes**: Add up to 8 colors to create unique gradients
 - **Preset Templates**: Choose from professionally designed color combinations
 - **API Integration**: Generate gradients programmatically via REST API
 - **SVG Export**: Download your creations as high-quality SVG files
 - **Responsive Design**: Works seamlessly on desktop and mobile devices
+
+## Color Recommendation System
+
+The application uses sophisticated color theory algorithms to recommend optimal color combinations:
+
+### Supported Color Schemes
+- **Complementary**: Colors opposite each other on the color wheel (180° difference)
+- **Analogous**: Colors adjacent to each other on the color wheel (±30°)
+- **Triadic**: Three colors evenly spaced around the color wheel (±120°)
+- **Split Complementary**: Variation of complementary with adjacent colors (±150°)
+- **Monochromatic**: Variations of a single hue with different brightness levels
+
+### Smart Recommendation Logic
+The system automatically selects the best color scheme based on the primary color's properties:
+- Low saturation colors → Monochromatic scheme
+- High saturation colors → Complementary scheme
+- Medium saturation colors → Triadic scheme
 
 ## Getting Started
 
@@ -27,6 +49,17 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+## Test
+
+To verify the color recommendation algorithms, first install dependencies and then run the development server:
+
+```bash
+npm install
+npm run dev
+```
+
+Navigate to http://localhost:3000 and interact with the color wheel to see the recommendations in action.
 
 ## Preview
 
