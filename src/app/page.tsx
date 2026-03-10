@@ -6,8 +6,26 @@ import { Input } from '@/components/ui/input';
 import { useGradientGenerator } from '@/hooks/useGradientGenerator';
 import { colorPresets } from '@/lib/constants';
 import { colorToParam } from '@/lib/utils';
-import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
+import { ColorWheel } from '@/components/ColorWheel';
+import { 
+  generateHarmonyColors, 
+  getSmartColorRecommendation,
+  type HarmonyType 
+} from '@/lib/colorUtils';
+import { 
+  Download, 
+  RefreshCw, 
+  Palette, 
+  Sparkles, 
+  Layers, 
+  Code, 
+  Zap,
+  Wand2,
+  MousePointer2
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+type SelectionMode = 'free' | 'recommended';
 
 export default function GradientGenerator() {
   const {
@@ -23,7 +41,11 @@ export default function GradientGenerator() {
     downloadGradient
   } = useGradientGenerator();
 
-  const [newColor, setNewColor] = useState('');
+  const [mode, setMode] = useState<SelectionMode>('free');
+  const [primaryColor, setPrimaryColor] = useState(colors[0] || '#5135FF');
+  const [secondaryColor, setSecondaryColor] = useState(colors[1] || '#FF5828');
+  const [harmonyType, setHarmonyType] = useState<HarmonyType>('complementary');
+  const [recommendedColors, setRecommendedColors] = useState<string[]>([]);
   const [apiLinkCopied, setApiLinkCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -32,28 +54,51 @@ export default function GradientGenerator() {
     generateGradient();
   }, [generateGradient]);
 
-  const handleColorChange = (index: number, color: string) => {
-    const newColors = [...colors];
-    newColors[index] = color;
-    setColors(newColors);
-  };
+  // 当颜色变化时更新渐变
+  useEffect(() => {
+    if (mode === 'recommended') {
+      // 推荐模式下，基于主色生成推荐颜色
+      const harmony = generateHarmonyColors(primaryColor, harmonyType);
+      setRecommendedColors(harmony);
+      
+      // 更新次要颜色为推荐的第二个颜色
+      if (harmony.length > 1) {
+        setSecondaryColor(harmony[1]);
+      }
+      
+      // 更新所有颜色用于渐变生成
+      setColors(harmony.slice(0, 4));
+    } else {
+      // 自由模式下，使用选中的两种颜色
+      setColors([primaryColor, secondaryColor]);
+    }
+  }, [primaryColor, secondaryColor, mode, harmonyType, setColors]);
 
-  const addColor = () => {
-    if (newColor && colors.length < 8) {
-      setColors([...colors, newColor]);
-      setNewColor('');
+  // 处理主色变化
+  const handlePrimaryColorChange = (color: string) => {
+    setPrimaryColor(color);
+    if (mode === 'recommended') {
+      // 在推荐模式下，自动更新推荐颜色
+      const harmony = generateHarmonyColors(color, harmonyType);
+      setRecommendedColors(harmony);
     }
   };
 
-  const removeColor = (index: number) => {
-    if (colors.length > 1) {
-      const newColors = colors.filter((_, i) => i !== index);
-      setColors(newColors);
-    }
+  // 应用智能推荐
+  const applySmartRecommendation = () => {
+    const recommendation = getSmartColorRecommendation(primaryColor);
+    setHarmonyType(recommendation.harmonyType);
+    setRecommendedColors(recommendation.colors);
+    setSecondaryColor(recommendation.colors[1]);
+    setColors(recommendation.colors);
   };
 
   const applyPreset = (preset: typeof colorPresets[0]) => {
     setColors(preset.colors);
+    if (preset.colors.length >= 2) {
+      setPrimaryColor(preset.colors[0]);
+      setSecondaryColor(preset.colors[1]);
+    }
   };
 
   const generateApiLink = () => {
@@ -94,8 +139,8 @@ export default function GradientGenerator() {
             Gradient Generator
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground font-sans max-w-2xl mx-auto leading-relaxed">
-            Create stunning, randomized SVG gradients for your next project. 
-            <span className="text-primary font-medium ml-1">Simple, fast, and open source.</span>
+            使用色轮选择颜色，创建令人惊叹的渐变背景。
+            <span className="text-primary font-medium ml-1">自由选择或智能推荐。</span>
           </p>
         </div>
 
@@ -122,7 +167,7 @@ export default function GradientGenerator() {
                     onClick={generateGradient} 
                     disabled={isGenerating}
                     size="sm"
-                    className="bg-white/90 dark:bg-black/80 hover:bg-white dark:hover:bg-black text-foreground shadow-sm backdrop-blur-sm border border-black/5 dark:border-white/10"
+                    className="bg-white hover:bg-white/90 text-gray-900 shadow-md backdrop-blur-sm border border-gray-200"
                   >
                     <RefreshCw className={cn("w-4 h-4 mr-2", isGenerating && "animate-spin")} />
                     Regenerate
@@ -209,74 +254,67 @@ export default function GradientGenerator() {
               </div>
             </div>
 
-            {/* Colors */}
+            {/* Color Selection with Color Wheel */}
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Palette className="w-5 h-5 text-primary" />
-                  <h2 className="font-display font-semibold text-lg">Colors</h2>
+                  <h2 className="font-display font-semibold text-lg">Color Selection</h2>
                 </div>
-                <span className="text-xs font-mono bg-muted px-2 py-1 rounded-md text-muted-foreground">
-                  {colors.length}/8
-                </span>
-              </div>
-              
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {colors.map((color, index) => (
-                  <div key={index} className="flex items-center gap-3 group">
-                    <div className="relative flex-shrink-0">
-                       <Input
-                        type="color"
-                        value={color}
-                        onChange={(e) => handleColorChange(index, e.target.value)}
-                        className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 hover:border-primary transition-colors"
-                      />
-                    </div>
-                    <Input
-                      type="text"
-                      value={color.toUpperCase()}
-                      onChange={(e) => handleColorChange(index, e.target.value)}
-                      className="font-mono text-sm tracking-wider uppercase"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeColor(index)}
-                      disabled={colors.length <= 1}
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
               </div>
 
-               {colors.length < 8 && (
-                <div className="flex items-center gap-3 pt-2">
-                   <div className="relative flex-shrink-0">
-                      <Input
-                        type="color"
-                        value={newColor || '#000000'}
-                        onChange={(e) => setNewColor(e.target.value)}
-                         className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 border-dashed border-muted-foreground/30 hover:border-primary transition-colors"
-                      />
-                   </div>
-                   <Input
-                      type="text"
-                      placeholder="#000000"
-                      value={newColor.toUpperCase()}
-                      onChange={(e) => setNewColor(e.target.value)}
-                      className="font-mono text-sm tracking-wider uppercase"
-                    />
-                   <Button 
-                    onClick={addColor}
-                    disabled={!newColor}
-                    className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-               )}
+              {/* Mode Selection */}
+              <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-lg">
+                <button
+                  onClick={() => setMode('free')}
+                  className={cn(
+                    "flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-sm font-medium transition-all",
+                    mode === 'free'
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <MousePointer2 className="w-4 h-4" />
+                  自由选择
+                </button>
+                <button
+                  onClick={() => setMode('recommended')}
+                  className={cn(
+                    "flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-sm font-medium transition-all",
+                    mode === 'recommended'
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Wand2 className="w-4 h-4" />
+                  推荐选择
+                </button>
+              </div>
+
+              {/* Color Wheel */}
+              <ColorWheel
+                primaryColor={primaryColor}
+                secondaryColor={secondaryColor}
+                onPrimaryColorChange={handlePrimaryColorChange}
+                onSecondaryColorChange={setSecondaryColor}
+                mode={mode}
+                harmonyType={harmonyType}
+                onHarmonyTypeChange={setHarmonyType}
+                recommendedColors={recommendedColors}
+                currentColors={colors}
+              />
+
+              {/* Smart Recommendation Button */}
+              {mode === 'recommended' && (
+                <Button
+                  variant="outline"
+                  onClick={applySmartRecommendation}
+                  className="w-full border-dashed border-2 hover:border-primary hover:bg-primary/5"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  智能推荐最佳组合
+                </Button>
+              )}
             </div>
 
             {/* Presets */}

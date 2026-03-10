@@ -1,5 +1,4 @@
-import { useState, useCallback } from 'react';
-import { generateRandomSVG } from '@/lib/services/gradientGenerator';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { colorToParam } from '@/lib/utils';
 
 export function useGradientGenerator() {
@@ -8,23 +7,43 @@ export function useGradientGenerator() {
   const [height, setHeight] = useState(400);
   const [svgContent, setSvgContent] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
+  
+  // 防抖定时器
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const generateGradient = useCallback(async () => {
-    setIsGenerating(true);
-    try {
-      const params = new URLSearchParams();
-      colors.forEach(color => params.append('colors', colorToParam(color)));
-      params.append('width', width.toString());
-      params.append('height', height.toString());
-      const response = await fetch(`/api?${params.toString()}`);
-      const svg = await response.text();
-      setSvgContent(svg);
-    } catch (error) {
-      console.error('Error generating gradient:', error);
-    } finally {
-      setIsGenerating(false);
+    // 清除之前的定时器
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
     }
+    
+    // 设置新的防抖定时器 (300ms)
+    debounceTimerRef.current = setTimeout(async () => {
+      setIsGenerating(true);
+      try {
+        const params = new URLSearchParams();
+        colors.forEach(color => params.append('colors', colorToParam(color)));
+        params.append('width', width.toString());
+        params.append('height', height.toString());
+        const response = await fetch(`/api?${params.toString()}`);
+        const svg = await response.text();
+        setSvgContent(svg);
+      } catch (error) {
+        console.error('Error generating gradient:', error);
+      } finally {
+        setIsGenerating(false);
+      }
+    }, 300);
   }, [colors, width, height]);
+  
+  // 清理定时器
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   const downloadGradient = useCallback(() => {
     if (!svgContent) return;

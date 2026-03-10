@@ -9,6 +9,16 @@ const compat = new FlatCompat({
 	baseDirectory: __dirname,
 });
 
-const eslintConfig = [...compat.extends("next/core-web-vitals", "next/typescript")];
+const eslintConfig = [
+	...compat.extends("next/core-web-vitals", "next/typescript"),
+	{
+		ignores: [
+			"**/*.test.ts",
+			"**/*.test.tsx",
+			"**/test-*.js",
+			"test-color-utils.js"
+		]
+	}
+];
 
 export default eslintConfig;
