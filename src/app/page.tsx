@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { useGradientGenerator } from '@/hooks/useGradientGenerator';
 import { colorPresets } from '@/lib/constants';
 import { colorToParam } from '@/lib/utils';
-import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
+import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ColorWheel from '@/components/ColorWheel';
 
 export default function GradientGenerator() {
   const {
@@ -209,12 +210,27 @@ export default function GradientGenerator() {
               </div>
             </div>
 
+            {/* Color Wheel Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Circle className="w-5 h-5 text-primary" />
+                  <h2 className="font-display font-semibold text-lg">Color Wheel</h2>
+                </div>
+              </div>
+              <ColorWheel
+                selectedColors={colors}
+                onColorSelect={setColors}
+                maxColors={8}
+              />
+            </div>
+
             {/* Colors */}
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Palette className="w-5 h-5 text-primary" />
-                  <h2 className="font-display font-semibold text-lg">Colors</h2>
+                  <h2 className="font-display font-semibold text-lg">Selected Colors</h2>
                 </div>
                 <span className="text-xs font-mono bg-muted px-2 py-1 rounded-md text-muted-foreground">
                   {colors.length}/8

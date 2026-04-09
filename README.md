@@ -5,11 +5,40 @@ A powerful Next.js application for creating stunning SVG gradient backgrounds wi
 ## Features
 
 - **Real-time Preview**: See your gradient backgrounds update instantly as you modify colors
+- **Interactive Color Wheel**: Advanced color selection module with two modes:
+  - **Free Selection Mode**: Click anywhere on the color wheel to freely add colors to your palette
+  - **Recommended Combinations Mode**: System recommends optimal color pairs based on color theory
+- **Smart Color Recommendation Algorithms**: 6 professional color harmony algorithms:
+  - **Complementary Colors**: Opposite colors on the color wheel for maximum contrast
+  - **Analogous Colors**: Adjacent colors on the color wheel for harmonious blends
+  - **Triadic Colors**: Three evenly spaced colors forming a triangle
+  - **Split Complementary**: A variation on complementary with softer contrast
+  - **Tetradic (Double Complementary)**: Four colors in two complementary pairs
+  - **Monochromatic Colors**: Variations in lightness of the same hue
 - **Custom Color Palettes**: Add up to 8 colors to create unique gradients
 - **Preset Templates**: Choose from professionally designed color combinations
 - **API Integration**: Generate gradients programmatically via REST API
 - **SVG Export**: Download your creations as high-quality SVG files
 - **Responsive Design**: Works seamlessly on desktop and mobile devices
+
+## Color Wheel Usage
+
+1. **Navigate to the Color Wheel section** in the right-hand control panel
+2. **Choose your selection mode**:
+   - **自由选择 (Free Selection)**: Click on the color wheel to add colors individually
+   - **推荐组合 (Recommended Combinations)**: Select a base color and algorithm, the system will apply a complete harmonious color palette
+3. **For recommendation mode**: Select a base color using the color picker, then choose from 6 different color harmony algorithms to instantly apply a professional color combination
+
+## Color Theory Algorithms
+
+| Algorithm | Description | Best For |
+|-----------|-------------|----------|
+| **Complementary** | 180° opposite colors | High-impact, energetic designs |
+| **Analogous** | 30° adjacent colors | Soft, harmonious, natural feel |
+| **Triadic** | 120° triangle spacing | Balanced contrast with rich variety |
+| **Split Complementary** | 150°/210° offset | Softer contrast than complementary |
+| **Tetradic** | 90° four-color rectangle | Rich color combinations for complex designs |
+| **Monochromatic** | Single hue variations | Elegant, unified, minimalist approach |
 
 ## Getting Started
 
